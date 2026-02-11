@@ -1,0 +1,725 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Pancasila: Keberagaman Agama dan Budaya</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Poppins:wght@400;500;600&display=swap');
+
+        :root {
+            --batik-brown: #5D4037;
+            --batik-gold: #FFC107;
+            --indo-red: #D32F2F;
+            --card-bg: #FFFFFF;
+            --text-main: #333333;
+            --correct-color: #2E7D32;
+            --wrong-color: #C62828;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            /* Motif Batik pattern with semi-transparent overlay */
+            background-color: #f4ecd8;
+            background-image: 
+                linear-gradient(rgba(244, 236, 216, 0.9), rgba(244, 236, 216, 0.9)),
+                url('https://www.transparenttextures.com/patterns/batik-motif.png');
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(93, 64, 55, 0.2);
+            overflow: hidden;
+            position: relative;
+            border: 2px solid var(--batik-gold);
+        }
+
+        /* Ornamen Header */
+        .quiz-container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 10px;
+            background: repeating-linear-gradient(
+                45deg,
+                var(--indo-red),
+                var(--indo-red) 10px,
+                var(--batik-gold) 10px,
+                var(--batik-gold) 20px
+            );
+        }
+
+        .header {
+            background-color: var(--batik-brown);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-family: 'Merriweather', serif;
+            margin: 0;
+            font-size: 1.8rem;
+            color: var(--batik-gold);
+        }
+
+        .header h2 {
+            margin: 5px 0 0;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .progress-container {
+            background: #e0e0e0;
+            height: 8px;
+            width: 100%;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--indo-red);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .content-body {
+            padding: 30px;
+        }
+
+        .question-tracker {
+            font-weight: 600;
+            color: var(--indo-red);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge-type {
+            background: var(--batik-brown);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .literacy-box {
+            background-color: #fdf8e9;
+            border-left: 5px solid var(--batik-gold);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+            color: #4e342e;
+            line-height: 1.6;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .badge-hots {
+            background-color: var(--indo-red);
+            color: white;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            vertical-align: middle;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+
+        /* Input Styles */
+        .options-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--batik-brown);
+            background-color: #fafafa;
+        }
+
+        .option-btn.selected {
+            border-color: var(--indo-red);
+            background-color: #ffebee;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: var(--batik-brown);
+        }
+
+        /* Checkbox specific */
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: 0.2s;
+        }
+        .checkbox-label:hover { background: #fafafa; }
+        .checkbox-label input { margin-right: 15px; transform: scale(1.2); }
+
+        .btn-action {
+            background-color: var(--indo-red);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 25px;
+            width: 100%;
+        }
+
+        .btn-action:hover {
+            background-color: #b71c1c;
+        }
+
+        .btn-next {
+            background-color: var(--batik-brown);
+            display: none;
+        }
+
+        .btn-next:hover {
+            background-color: #4e342e;
+        }
+
+        /* Feedback Area */
+        .feedback-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+
+        .feedback-box.correct {
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            color: var(--correct-color);
+        }
+
+        .feedback-box.wrong {
+            background-color: #ffebee;
+            border: 1px solid #ef9a9a;
+            color: var(--wrong-color);
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        /* Result Screen */
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--batik-gold);
+            color: var(--batik-brown);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            border: 5px solid var(--indo-red);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Fix button disable styles */
+        .option-btn:disabled, input:disabled, select:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .correct-highlight { background-color: #e8f5e9 !important; border-color: var(--correct-color) !important; }
+        .wrong-highlight { background-color: #ffebee !important; border-color: var(--wrong-color) !important; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="header" id="header-area">
+        <h1>Pendidikan Pancasila Kelas VI</h1>
+        <h2>Keberagaman Agama dan Budaya</h2>
+    </div>
+
+    <div class="progress-container" id="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div class="content-body" id="quiz-area">
+        <div class="question-tracker">
+            <span id="q-counter">Soal 1 dari 15</span>
+            <span id="q-type" class="badge-type">Pilihan Ganda</span>
+        </div>
+
+        <div id="literacy-container"></div>
+        
+        <div class="question-text" id="question-text"></div>
+
+        <div id="input-area">
+            <!-- Pilihan jawaban di-inject via JS -->
+        </div>
+
+        <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="fb-title"></div>
+            <div id="fb-text"></div>
+        </div>
+
+        <button class="btn-action" id="btn-check" onclick="checkAnswer()">CEK JAWABAN</button>
+        <button class="btn-action btn-next" id="btn-next" onclick="nextQuestion()">SOAL BERIKUTNYA ➔</button>
+    </div>
+
+    <!-- Halaman Hasil Akhir -->
+    <div class="content-body result-screen" id="result-area">
+        <h2 style="color: var(--batik-brown); font-family: 'Merriweather', serif;">Kuis Selesai!</h2>
+        <p>Terima kasih telah melestarikan semangat kebinekaan.</p>
+        <div class="score-circle" id="final-score">0</div>
+        <h3 id="result-message" style="color: var(--indo-red);"></h3>
+        <button class="btn-action" style="background: var(--batik-brown);" onclick="location.reload()">Ulangi Kuis 🔄</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        // BAGIAN 1: Pilihan Ganda Tunggal
+        {
+            type: "single",
+            typeLabel: "Pilihan Ganda (1 Jawaban)",
+            literacy: "<strong>Teks 1:</strong> Andi yang beragama Islam, Binsar beragama Kristen, dan Cokorda beragama Hindu mendapat tugas kelompok dari sekolah. Mereka harus berdiskusi pada hari Minggu. Namun, Binsar harus pergi ke gereja pada Minggu pagi, sementara Cokorda ada ibadah di pura pada sore harinya.",
+            q: "Berdasarkan teks di atas, keputusan musyawarah yang paling tepat dan mencerminkan sikap toleransi adalah... <span class='badge-hots'>HOTS</span>",
+            options: [
+                "A. Memaksa Binsar tidak ke gereja agar tugas cepat selesai pagi hari.",
+                "B. Mengerjakan tugas pada Minggu siang setelah Binsar pulang gereja dan sebelum ibadah Cokorda.",
+                "C. Andi mengerjakan tugasnya sendirian karena malas mengatur jadwal.",
+                "D. Mengubah hari kerja kelompok meskipun melanggar batas waktu guru."
+            ],
+            correct: 1, // Index B
+            expl: "Mengerjakan tugas di siang hari merupakan jalan tengah yang menghormati waktu ibadah Binsar (pagi) dan Cokorda (sore)."
+        },
+        {
+            type: "single",
+            typeLabel: "Pilihan Ganda (1 Jawaban)",
+            q: "Menurut materi Pendidikan Pancasila, apa alasan utama generasi muda perlu memiliki pengetahuan tentang keragaman suku, agama, dan ras di Indonesia?",
+            options: [
+                "A. Agar bisa membandingkan suku mana yang paling hebat.",
+                "B. Agar mampu mengembangkan sikap toleransi, saling menghargai, dan bekerja sama.",
+                "C. Untuk dihafalkan saja agar mendapat nilai tinggi saat ujian.",
+                "D. Agar dapat hidup berkelompok hanya dengan orang-orang yang sukunya sama."
+            ],
+            correct: 1,
+            expl: "Pengetahuan tentang keragaman adalah dasar untuk menumbuhkan sikap toleransi dan kerja sama antarwarga negara."
+        },
+        {
+            type: "single",
+            typeLabel: "Pilihan Ganda (1 Jawaban)",
+            literacy: "<strong>Teks 2:</strong> Di kelas VI baru saja kedatangan murid pindahan dari luar pulau bernama Edo. Edo memiliki logat bicara yang berbeda dan warna kulit yang lebih gelap. Saat jam istirahat, ada beberapa anak yang menertawakan cara bicara Edo.",
+            q: "Sebagai pelajar yang memiliki Profil Pelajar Pancasila dimensi 'Berkebinekaan Global', tindakan apa yang sebaiknya kamu lakukan? <span class='badge-hots'>HOTS</span>",
+            options: [
+                "A. Ikut tertawa bersama mereka karena memang logat Edo terdengar lucu.",
+                "B. Menjauhi Edo agar tidak ikut ditertawakan oleh teman-teman yang lain.",
+                "C. Menegur teman yang tertawa dan mengajak Edo bermain bersama.",
+                "D. Melaporkan kepada guru tapi diam saja saat Edo sendirian."
+            ],
+            correct: 2,
+            expl: "Menegur teman dan merangkul Edo adalah bentuk nyata dari sikap berkebinekaan global dan menghormati perbedaan budaya."
+        },
+        {
+            type: "single",
+            typeLabel: "Pilihan Ganda (1 Jawaban)",
+            literacy: "<strong>Teks 3:</strong> Keluarga Pak RT selalu mengadakan diskusi rutin tiap akhir pekan. Anak-anak dibiasakan mendengarkan pendapat kakak atau adiknya tanpa menyela. Jika ada perbedaan pendapat, mereka mengambil suara terbanyak tanpa ada yang marah.",
+            q: "Mengapa penerapan sikap menghormati seperti yang dilakukan Keluarga Pak RT harus dimulai sejak dari lingkungan keluarga dan sekolah dasar? <span class='badge-hots'>HOTS</span>",
+            options: [
+                "A. Agar menjadi pembiasaan yang baik saat mereka terjun ke masyarakat kelak.",
+                "B. Karena anak-anak tidak tahu cara berdiskusi di masyarakat.",
+                "C. Hanya untuk memenuhi peraturan yang dibuat oleh Kepala Desa setempat.",
+                "D. Agar mereka takut kepada orang tua dan guru."
+            ],
+            correct: 0,
+            expl: "Keluarga dan sekolah dasar adalah tempat pertama pembentukan karakter. Jika dibiasakan sejak dini, sikap menghormati akan melekat hingga dewasa."
+        },
+        {
+            type: "single",
+            typeLabel: "Pilihan Ganda (1 Jawaban)",
+            q: "Salah satu bentuk implementasi sikap 'menjaga perbedaan agama' di lingkungan sekolah adalah...",
+            options: [
+                "A. Mencampuradukkan ajaran berbagai agama saat berdoa.",
+                "B. Memilih-milih teman sebangku hanya yang seagama saja.",
+                "C. Memberikan waktu dan ruang bagi teman berbeda agama untuk beribadah saat jam istirahat.",
+                "D. Memaksa teman dari agama lain untuk mengikuti kegiatan ibadah agama kita."
+            ],
+            correct: 2,
+            expl: "Memberikan ruang dan waktu ibadah merupakan wujud nyata toleransi antarumat beragama di sekolah."
+        },
+
+        // BAGIAN 2: Pilihan Ganda Kompleks
+        {
+            type: "complex",
+            typeLabel: "Pilihan Ganda Kompleks (Pilih 2 Jawaban)",
+            q: "Dari pernyataan di bawah ini, manakah yang termasuk ke dalam tujuan pembelajaran terkait keberagaman budaya? (Centang 2 jawaban)",
+            options: [
+                "Mengidentifikasi kesamaan dengan orang lain sebagai perekat persatuan.",
+                "Menonjolkan keunggulan budaya daerah sendiri di atas budaya lain.",
+                "Mengaplikasikan sikap toleransi terhadap keberagaman.",
+                "Menghindari interaksi dengan masyarakat yang berbeda ras."
+            ],
+            correct: [0, 2],
+            expl: "Tujuan pembelajarannya adalah mengidentifikasi kesamaan sebagai perekat dan mengaplikasikan toleransi."
+        },
+        {
+            type: "complex",
+            typeLabel: "Pilihan Ganda Kompleks (Pilih 2 Jawaban)",
+            literacy: "<strong>Teks 4:</strong> Terjadi musibah tanah longsor di desa seberang. Siswa SD Nusantara yang terdiri dari berbagai macam suku dan agama segera mengumpulkan dana. Mereka membagikan bantuan secara merata tanpa melihat latar belakang suku atau agama para korban.",
+            q: "Nilai-nilai materi esensial apa saja yang dipraktikkan oleh Siswa SD Nusantara pada teks di atas? (Centang 2 jawaban) <span class='badge-hots'>HOTS</span>",
+            options: [
+                "Menunjukkan kepedulian sosial di tengah masyarakat.",
+                "Praktik kerja sama antarperbedaan untuk kebaikan bersama.",
+                "Melestarikan kesenian budaya lokal di daerah bencana.",
+                "Berdebat untuk menentukan suku mana yang paling banyak menyumbang."
+            ],
+            correct: [0, 1],
+            expl: "Aksi donasi lintas agama dan suku merupakan bentuk nyata dari kepedulian sosial dan kerja sama untuk kebaikan bersama."
+        },
+        {
+            type: "complex",
+            typeLabel: "Pilihan Ganda Kompleks (Pilih 2 Jawaban)",
+            literacy: "<strong>Teks 5:</strong> Stan makanan tradisional di sekolah sepi pengunjung karena siswa lebih suka makanan cepat saji. Sekelompok siswa kelas VI berinisiatif membagikan sampel gratis makanan tradisional sambil menjelaskan sejarah unik makanannya.",
+            q: "Tindakan sekelompok siswa kelas VI tersebut mencerminkan sikap... (Centang 2 jawaban) <span class='badge-hots'>HOTS</span>",
+            options: [
+                "Melestarikan keberagaman budaya bangsa.",
+                "Memaksa orang lain untuk menyukai budaya tertentu.",
+                "Mencari keuntungan pribadi dari acara sekolah.",
+                "Mengedukasi teman-teman untuk bangga pada warisan budaya daerah."
+            ],
+            correct: [0, 3],
+            expl: "Dengan membagikan sampel dan menjelaskan sejarahnya, mereka melakukan edukasi sekaligus upaya pelestarian budaya kuliner."
+        },
+
+        // BAGIAN 3: Isian Singkat
+        {
+            type: "short",
+            typeLabel: "Isian Singkat",
+            q: "Sikap saling menghargai, membiarkan, dan tidak memaksakan kehendak kepada orang lain yang berbeda agama atau budaya disebut sikap...",
+            correct: ["toleransi"],
+            expl: "Toleransi berasal dari kata 'tolerare' yang berarti sabar dan membiarkan orang lain berpendapat atau berkeyakinan beda."
+        },
+        {
+            type: "short",
+            typeLabel: "Isian Singkat",
+            q: "Menurut materi esensial, mempraktikkan kerja sama untuk kebaikan bersama (seperti gotong royong dengan teman beda suku) merupakan salah satu puncak dari sikap...",
+            correct: ["menghormati", "hormat"],
+            expl: "Praktik kerja sama untuk kebaikan bersama merupakan wujud nyata dan puncak dari sikap menghormati perbedaan."
+        },
+        {
+            type: "short",
+            typeLabel: "Isian Singkat",
+            literacy: "<strong>Teks 6:</strong> Budi menyadari bahwa meskipun warna kulitnya berbeda dengan teman-teman dari daerah lain, mereka semua memiliki hak yang sama sebagai warga negara Indonesia dan manusia ciptaan Tuhan.",
+            q: "Berdasarkan indikator pengembangan Profil Pelajar Pancasila, kesadaran Budi berfungsi untuk mengidentifikasi 'kesamaan dengan orang lain' sebagai alat pemersatu atau... keberagaman. <span class='badge-hots'>HOTS</span>",
+            correct: ["perekat"],
+            expl: "Menyadari kesamaan sebagai manusia dan warga negara berfungsi sebagai 'perekat' yang menyatukan berbagai perbedaan (kebinekaan)."
+        },
+
+        // BAGIAN 4: Menjodohkan
+        {
+            type: "matching",
+            typeLabel: "Menjodohkan",
+            q: "Pilihlah konsep yang tepat untuk kegiatan ini: <strong>Mempelajari dan mempraktikkan tarian daerah dari provinsi lain di sekolah.</strong>",
+            options: [
+                "A. Kepedulian Sosial & Kerja Sama",
+                "B. Melestarikan Keberagaman Budaya",
+                "C. Toleransi Beragama"
+            ],
+            correct: 1, // Index for B
+            expl: "Mempelajari kesenian daerah lain adalah cara aktif untuk melestarikan budaya bangsa."
+        },
+        {
+            type: "matching",
+            typeLabel: "Menjodohkan",
+            q: "Pilihlah konsep yang tepat untuk kegiatan ini: <strong>Mengumpulkan donasi untuk panti asuhan bersama teman-teman yang berbeda agama dan suku.</strong> <span class='badge-hots'>HOTS</span>",
+            options: [
+                "A. Kepedulian Sosial & Kerja Sama",
+                "B. Melestarikan Keberagaman Budaya",
+                "C. Toleransi Beragama"
+            ],
+            correct: 0, // Index for A
+            expl: "Fokus kegiatan ini adalah tolong-menolong (kepedulian sosial) yang dilakukan secara gotong royong (kerja sama)."
+        },
+        {
+            type: "matching",
+            typeLabel: "Menjodohkan",
+            q: "Pilihlah konsep yang tepat untuk kegiatan ini: <strong>Tidak membuat kegaduhan saat umat beragama lain sedang menjalankan ibadahnya.</strong>",
+            options: [
+                "A. Kepedulian Sosial & Kerja Sama",
+                "B. Melestarikan Keberagaman Budaya",
+                "C. Toleransi Beragama"
+            ],
+            correct: 2, // Index for C
+            expl: "Menjaga ketenangan ibadah orang lain adalah bentuk dasar dari toleransi beragama."
+        }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let answered = false;
+
+    // DOM Elements
+    const qCounter = document.getElementById('q-counter');
+    const qType = document.getElementById('q-type');
+    const literacyContainer = document.getElementById('literacy-container');
+    const questionText = document.getElementById('question-text');
+    const inputArea = document.getElementById('input-area');
+    const btnCheck = document.getElementById('btn-check');
+    const btnNext = document.getElementById('btn-next');
+    const feedbackBox = document.getElementById('feedback-box');
+    const fbTitle = document.getElementById('fb-title');
+    const fbText = document.getElementById('fb-text');
+    const progressBar = document.getElementById('progress-bar');
+    let selectedSingleIndex = null;
+
+    function loadQuestion() {
+        answered = false;
+        selectedSingleIndex = null;
+        const qData = quizData[currentQ];
+
+        // Update UI Text
+        qCounter.innerText = `Soal ${currentQ + 1} dari ${quizData.length}`;
+        qType.innerText = qData.typeLabel;
+        questionText.innerHTML = `${currentQ + 1}. ${qData.q}`;
+        
+        // Progress Bar
+        progressBar.style.width = `${(currentQ / quizData.length) * 100}%`;
+
+        // Literacy text
+        if (qData.literacy) {
+            literacyContainer.innerHTML = `<div class="literacy-box">${qData.literacy}</div>`;
+        } else {
+            literacyContainer.innerHTML = '';
+        }
+
+        // Reset areas
+        inputArea.innerHTML = '';
+        feedbackBox.style.display = 'none';
+        btnCheck.style.display = 'block';
+        btnNext.style.display = 'none';
+
+        // Render Inputs
+        if (qData.type === 'single') {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'options-wrapper';
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<strong>${opt.charAt(0)}</strong> <span style="margin-left:5px;">${opt.substring(2)}</span>`;
+                btn.onclick = () => selectSingle(idx, btn);
+                wrapper.appendChild(btn);
+            });
+            inputArea.appendChild(wrapper);
+        } 
+        else if (qData.type === 'complex') {
+            qData.options.forEach((opt, idx) => {
+                const label = document.createElement('label');
+                label.className = 'checkbox-label';
+                label.innerHTML = `<input type="checkbox" value="${idx}"> ${opt}`;
+                inputArea.appendChild(label);
+            });
+        }
+        else if (qData.type === 'short') {
+            inputArea.innerHTML = `<input type="text" id="short-input" placeholder="Ketik satu kata jawabanmu di sini..." autocomplete="off">`;
+        }
+        else if (qData.type === 'matching') {
+            const select = document.createElement('select');
+            select.id = 'match-select';
+            select.innerHTML = `<option value="" disabled selected>-- Silakan Pilih Pasangan --</option>`;
+            qData.options.forEach((opt, idx) => {
+                select.innerHTML += `<option value="${idx}">${opt}</option>`;
+            });
+            inputArea.appendChild(select);
+        }
+    }
+
+    function selectSingle(idx, btnElement) {
+        if(answered) return;
+        selectedSingleIndex = idx;
+        const btns = inputArea.querySelectorAll('.option-btn');
+        btns.forEach(b => b.classList.remove('selected'));
+        btnElement.classList.add('selected');
+    }
+
+    function checkAnswer() {
+        if(answered) return;
+        const qData = quizData[currentQ];
+        let isCorrect = false;
+        let userAnswerText = "";
+
+        // Evaluate logic based on type
+        if (qData.type === 'single') {
+            if (selectedSingleIndex === null) {
+                alert("Silakan pilih salah satu jawaban terlebih dahulu!");
+                return;
+            }
+            isCorrect = (selectedSingleIndex === qData.correct);
+            
+            // Highlight styling
+            const btns = inputArea.querySelectorAll('.option-btn');
+            btns.forEach(b => b.disabled = true);
+            btns[qData.correct].classList.add('correct-highlight');
+            if(!isCorrect) btns[selectedSingleIndex].classList.add('wrong-highlight');
+
+        } 
+        else if (qData.type === 'complex') {
+            const checkboxes = inputArea.querySelectorAll('input[type="checkbox"]');
+            let selectedVals = [];
+            checkboxes.forEach(cb => {
+                if(cb.checked) selectedVals.push(parseInt(cb.value));
+                cb.disabled = true;
+            });
+            if(selectedVals.length === 0) {
+                alert("Centang minimal 1 jawaban!");
+                checkboxes.forEach(cb => cb.disabled = false);
+                return;
+            }
+            
+            selectedVals.sort();
+            const correctSorted = [...qData.correct].sort();
+            isCorrect = (JSON.stringify(selectedVals) === JSON.stringify(correctSorted));
+
+            // Highlight styling
+            const labels = inputArea.querySelectorAll('.checkbox-label');
+            labels.forEach((lbl, idx) => {
+                if (qData.correct.includes(idx)) lbl.classList.add('correct-highlight');
+                else if (selectedVals.includes(idx)) lbl.classList.add('wrong-highlight');
+            });
+        }
+        else if (qData.type === 'short') {
+            const inputField = document.getElementById('short-input');
+            const val = inputField.value.trim().toLowerCase();
+            if(val === "") {
+                alert("Ketik jawabanmu terlebih dahulu!");
+                return;
+            }
+            inputField.disabled = true;
+            isCorrect = qData.correct.includes(val);
+            userAnswerText = isCorrect ? "" : `<br>Jawaban benar: <strong>${qData.correct[0].toUpperCase()}</strong>`;
+        }
+        else if (qData.type === 'matching') {
+            const selectField = document.getElementById('match-select');
+            const val = selectField.value;
+            if(val === "") {
+                alert("Silakan pilih pasangan dari kotak (dropdown)!");
+                return;
+            }
+            selectField.disabled = true;
+            isCorrect = (parseInt(val) === qData.correct);
+            userAnswerText = isCorrect ? "" : `<br>Jawaban benar: <strong>${qData.options[qData.correct]}</strong>`;
+        }
+
+        answered = true;
+
+        // Show Feedback
+        feedbackBox.style.display = 'block';
+        if (isCorrect) {
+            score++;
+            feedbackBox.className = 'feedback-box correct';
+            fbTitle.innerHTML = '✅ TEPAT SEKALI!';
+        } else {
+            feedbackBox.className = 'feedback-box wrong';
+            fbTitle.innerHTML = '❌ KURANG TEPAT!';
+        }
+        fbText.innerHTML = `${qData.expl} ${userAnswerText}`;
+
+        // Switch Buttons
+        btnCheck.style.display = 'none';
+        btnNext.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQ++;
+        if (currentQ < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('header-area').style.display = 'none';
+        document.getElementById('progress-container').style.display = 'none';
+        document.getElementById('quiz-area').style.display = 'none';
+        
+        const resultArea = document.getElementById('result-area');
+        resultArea.style.display = 'block';
+        
+        const finalScore = Math.round((score / quizData.length) * 100);
+        document.getElementById('final-score').innerText = finalScore;
+        
+        const msg = document.getElementById('result-message');
+        if (finalScore >= 85) msg.innerText = "Luar Biasa! Pemahamanmu tentang Budaya Indonesia Sangat Kuat!";
+        else if (finalScore >= 70) msg.innerText = "Bagus! Kamu Calon Penjaga Toleransi Bangsa!";
+        else msg.innerText = "Jangan Menyerah! Mari Terus Belajar Indahnya Keberagaman.";
+    }
+
+    // Initialize
+    loadQuestion();
+</script>
+
+</body>
+</html>
